@@ -50,20 +50,27 @@ export default function SettingsPage() {
     
     // Function to apply colors from a single primary hex
     const applyThemeColors = (hex: string) => {
-        const root = document.documentElement;
+        const root = document.documentElement.style;
         const hsl = hexToHsl(hex);
         if (!hsl) return;
 
         // Base primary color
-        const primaryHsl = `${hsl.h} ${hsl.s}% ${hsl.l}%`;
-        root.style.setProperty('--primary', primaryHsl);
+        root.setProperty('--primary-h', `${hsl.h}`);
+        root.setProperty('--primary-s', `${hsl.s}%`);
+        root.setProperty('--primary-l', `${hsl.l}%`);
 
         // Generate and set other colors
-        const backgroundHsl = `${hsl.h} ${hsl.s}% 95%`; // Same hue/saturation, very light
-        const accentHsl = `${(hsl.h + 150) % 360} ${hsl.s}% 48%`; // Complementary-ish accent
+        const backgroundL = hsl.l > 20 ? 96 : 98;
+        const cardL = 100;
+        const borderL = 90;
         
-        root.style.setProperty('--background', backgroundHsl);
-        root.style.setProperty('--accent', accentHsl);
+        root.setProperty('--background', `${hsl.h} ${hsl.s}% ${backgroundL}%`);
+        root.setProperty('--card', `${hsl.h} ${hsl.s}% ${cardL}%`);
+        root.setProperty('--border', `${hsl.h} 20% ${borderL}%`);
+        root.setProperty('--input', `${hsl.h} 20% ${borderL}%`);
+
+        // Accent color (triadic)
+        root.setProperty('--accent-h', `${(hsl.h + 120) % 360}`);
 
         // Store only the primary color
         localStorage.setItem('lms-theme-primary', hex);

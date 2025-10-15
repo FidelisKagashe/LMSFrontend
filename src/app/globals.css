@@ -4,37 +4,43 @@
 
 @layer base {
   :root {
-    --background: 196 92% 95%; /* #E5F6FD */
-    --foreground: 224 71% 4%; /* A dark blue for contrast */
+    --primary-h: 196;
+    --primary-s: 76%;
+    --primary-l: 53%;
 
-    --card: 0 0% 100%; /* Keep cards white for contrast against blue bg */
+    --accent-h: 41;
+
+    --background: var(--primary-h) var(--primary-s) 95%;
+    --foreground: 224 71% 4%;
+
+    --card: var(--primary-h) var(--primary-s) 100%;
     --card-foreground: 224 71% 4%;
 
-    --popover: 0 0% 100%;
+    --popover: var(--primary-h) var(--primary-s) 100%;
     --popover-foreground: 224 71% 4%;
 
-    --primary: 196 76% 53%; /* #29ABE2 */
-    --primary-foreground: 0 0% 100%; /* White text on primary */
+    --primary: var(--primary-h) var(--primary-s) var(--primary-l);
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 215 28% 95%; /* A lighter, less saturated blue/grey */
+    --secondary: 215 28% 95%;
     --secondary-foreground: 224 71% 4%;
 
     --muted: 215 28% 95%;
     --muted-foreground: 215 20% 65%;
-
-    --accent: 41 100% 48%; /* #F2A900 */
+    
+    --accent: var(--accent-h) 100% 48%;
     --accent-foreground: 224 71% 4%;
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 215 20% 90%;
-    --input: 215 20% 90%;
-    --ring: 196 76% 53%;
+    --border: var(--primary-h) 20% 90%;
+    --input: var(--primary-h) 20% 90%;
+    --ring: var(--primary-h) var(--primary-s) var(--primary-l);
 
     --radius: 0.5rem;
     
-    /* Sidebar colors */
+    /* Sidebar colors now inherit from the main theme */
     --sidebar-background: hsl(var(--card));
     --sidebar-foreground: hsl(var(--card-foreground));
     --sidebar-primary: hsl(var(--primary));

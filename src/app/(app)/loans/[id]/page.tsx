@@ -3,10 +3,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { loans, formatCurrency, getRepaymentSchedule, getTransactionHistory } from "@/lib/data";
 import { useLocale } from "@/context/LocaleContext";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, AlertTriangle } from "lucide-react";
 import Link from "next/link";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 const getStatusVariant = (status: string) => {
     switch (status.toLowerCase()) {
@@ -40,6 +41,17 @@ export default function LoanDetailPage({ params }: { params: { id: string } }) {
                 <ArrowLeft className="w-4 h-4" />
                 {t('back_to_loans')}
             </Link>
+
+            {loan.status === 'Defaulted' && (
+                <Alert variant="destructive">
+                    <AlertTriangle className="h-4 w-4" />
+                    <AlertTitle>Loan in Arrears</AlertTitle>
+                    <AlertDescription>
+                        This loan is in default. Please take appropriate action.
+                    </AlertDescription>
+                </Alert>
+            )}
+
             <Card>
                 <CardHeader>
                     <CardTitle>Loan Details - {loan.id}</CardTitle>

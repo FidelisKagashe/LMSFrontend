@@ -32,4 +32,46 @@ export const loans = [
     { id: 'LN006', name: 'Grace Mboya', amount: 10000000, interest: 8, term: '36 Months', status: 'Active', startDate: '2024-01-05', endDate: '2027-01-05' },
 ];
 
+const repaymentSchedules: { [key: string]: any[] } = {
+  'LN001': [
+    { id: 1, dueDate: '2023-02-15', amount: 228333, status: 'Paid' },
+    { id: 2, dueDate: '2023-03-15', amount: 228333, status: 'Paid' },
+    { id: 3, dueDate: '2024-01-15', amount: 228333, status: 'Due' },
+  ],
+  'LN003': [
+    { id: 1, dueDate: '2023-04-10', amount: 242083, status: 'Paid' },
+    { id: 2, dueDate: '2023-05-10', amount: 242083, status: 'Paid' },
+  ],
+  'LN006': [
+    { id: 1, dueDate: '2024-02-05', amount: 311111, status: 'Paid' },
+    { id: 2, dueDate: '2024-03-05', amount: 311111, status: 'Due' },
+  ]
+};
+
+const transactionHistories: { [key: string]: any[] } = {
+    'LN001': [
+        { id: 1, date: '2023-01-15', type: 'Disbursement', amount: 2500000 },
+        { id: 2, date: '2023-02-14', type: 'Payment', amount: 228333 },
+        { id: 3, date: '2023-03-13', type: 'Payment', amount: 228333 },
+    ],
+    'LN004': [
+        { id: 1, date: '2022-04-01', type: 'Disbursement', amount: 750000 },
+        { id: 2, date: '2023-03-30', type: 'Payment', amount: 750000 },
+    ],
+    'LN006': [
+      { id: 1, date: '2024-01-05', type: 'Disbursement', amount: 10000000 },
+      { id: 2, date: '2024-02-04', type: 'Payment', amount: 311111 },
+    ]
+}
+
+
+export function getRepaymentSchedule(loanId: string) {
+    return repaymentSchedules[loanId] || [];
+}
+
+export function getTransactionHistory(loanId: string) {
+    return transactionHistories[loanId] || [];
+}
+
+
 export {chartData};

@@ -13,10 +13,12 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { DollarSign, Percent, Users, Banknote } from "lucide-react";
+import { DollarSign, Percent, Users, Banknote, FileText, ShieldCheck, ArrowRight } from "lucide-react";
 import { formatCurrency, recentActivities, dashboardStats } from '@/lib/data';
 import { LoansOverTimeChart } from '@/components/dashboard/LoansOverTimeChart';
 import { useLocale } from "@/context/LocaleContext";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 export default function DashboardPage() {
   const { t } = useLocale();
@@ -72,6 +74,40 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
       </div>
+
+       <Card>
+          <CardHeader>
+              <CardTitle>Quick Links</CardTitle>
+              <CardDescription>Quick access to common actions.</CardDescription>
+          </CardHeader>
+          <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Link href="/applications" passHref>
+                  <Button variant="outline" className="w-full h-full p-4 justify-start">
+                      <div className="flex items-center gap-4">
+                          <FileText className="w-6 h-6 text-primary"/>
+                          <div>
+                              <p className="font-semibold text-left">New Loan Application</p>
+                              <p className="font-normal text-muted-foreground text-left">Start a new application for a customer.</p>
+                          </div>
+                          <ArrowRight className="w-4 h-4 ml-auto" />
+                      </div>
+                  </Button>
+              </Link>
+              <Link href="/kyc" passHref>
+                  <Button variant="outline" className="w-full h-full p-4 justify-start">
+                      <div className="flex items-center gap-4">
+                          <ShieldCheck className="w-6 h-6 text-primary"/>
+                          <div>
+                              <p className="font-semibold text-left">KYC Validation</p>
+                              <p className="font-normal text-muted-foreground text-left">Validate a customer's identity.</p>
+                          </div>
+                          <ArrowRight className="w-4 h-4 ml-auto" />
+                      </div>
+                  </Button>
+              </Link>
+          </CardContent>
+      </Card>
+
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
         <Card className="col-span-4">
           <CardHeader>

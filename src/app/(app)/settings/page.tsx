@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 
-function hexToHsl(hex: string): string | null {
+function hexToHsl(hex: string): { h: number, s: number, l: number } | null {
     if (!hex) return null;
     let result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
     if (!result) return null;
@@ -36,63 +36,53 @@ function hexToHsl(hex: string): string | null {
         h /= 6;
     }
 
-    h = Math.round(h * 360);
-    s = Math.round(s * 100);
-    l = Math.round(l * 100);
-
-    return `${h} ${s}% ${l}%`;
+    return {
+        h: Math.round(h * 360),
+        s: Math.round(s * 100),
+        l: Math.round(l * 100)
+    };
 }
 
 
 export default function SettingsPage() {
     const { t } = useLocale();
-    const [mainColor, setMainColor] = useState("#29abe2");
-    const [midColor, setMidColor] = useState("#f2a900");
-    const [lowColor, setLowColor] = useState("#e5f6fd");
-
-    useEffect(() => {
+    const [primaryColor, setPrimaryColor] = useState("#29abe2");
+    
+    // Function to apply colors from a single primary hex
+    const applyThemeColors = (hex: string) => {
         const root = document.documentElement;
-        const mainHsl = hexToHsl(localStorage.getItem('lms-theme-main') || '#29abe2');
-        const midHsl = hexToHsl(localStorage.getItem('lms-theme-mid') || '#f2a900');
-        const lowHsl = hexToHsl(localStorage.getItem('lms-theme-low') || '#e5f6fd');
+        const hsl = hexToHsl(hex);
+        if (!hsl) return;
 
-        if(mainHsl) root.style.setProperty('--primary', mainHsl);
-        if(midHsl) root.style.setProperty('--accent', midHsl);
-        if(lowHsl) root.style.setProperty('--background', lowHsl);
+        // Base primary color
+        const primaryHsl = `${hsl.h} ${hsl.s}% ${hsl.l}%`;
+        root.style.setProperty('--primary', primaryHsl);
+
+        // Generate and set other colors
+        const backgroundHsl = `${hsl.h} ${hsl.s}% 95%`; // Same hue/saturation, very light
+        const accentHsl = `${(hsl.h + 150) % 360} ${hsl.s}% 48%`; // Complementary-ish accent
         
-        setMainColor(localStorage.getItem('lms-theme-main') || '#29abe2');
-        setMidColor(localStorage.getItem('lms-theme-mid') || '#f2a900');
-        setLowColor(localStorage.getItem('lms-theme-low') || '#e5f6fd');
+        root.style.setProperty('--background', backgroundHsl);
+        root.style.setProperty('--accent', accentHsl);
+
+        // Store only the primary color
+        localStorage.setItem('lms-theme-primary', hex);
+    };
+    
+    useEffect(() => {
+        const savedColor = localStorage.getItem('lms-theme-primary') || '#29abe2';
+        setPrimaryColor(savedColor);
+        applyThemeColors(savedColor);
     }, []);
 
-    const handleColorChange = (color: string, type: 'main' | 'mid' | 'low') => {
-        const root = document.documentElement;
-        const hslColor = hexToHsl(color);
-        if (!hslColor) return;
-
-        if (type === 'main') {
-            setMainColor(color);
-            root.style.setProperty('--primary', hslColor);
-            localStorage.setItem('lms-theme-main', color);
-        } else if (type === 'mid') {
-            setMidColor(color);
-            root.style.setProperty('--accent', hslColor);
-            localStorage.setItem('lms-theme-mid', color);
-        } else {
-            setLowColor(color);
-            root.style.setProperty('--background', hslColor);
-            localStorage.setItem('lms-theme-low', color);
-        }
+    const handleColorChange = (color: string) => {
+        setPrimaryColor(color);
+        applyThemeColors(color);
     };
     
     const resetColors = () => {
-        const defaultMain = "#29abe2";
-        const defaultMid = "#f2a900";
-        const defaultLow = "#e5f6fd";
-
-        handleColorChange(defaultMain, 'main');
-        handleColorChange(defaultMid, 'mid');
-        handleColorChange(defaultLow, 'low');
+        const defaultPrimary = "#29abe2";
+        handleColorChange(defaultPrimary);
     }
 
     return (
@@ -100,40 +90,20 @@ export default function SettingsPage() {
              <Card>
                 <CardHeader>
                     <CardTitle>Theme Customization</CardTitle>
-                    <CardDescription>Choose your company's brand colors.</CardDescription>
+                    <CardDescription>Choose your company's main brand color. The rest of the theme will be generated automatically.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
                     <div className="flex items-center justify-between">
-                        <Label htmlFor="main-color">Main Color (Primary)</Label>
+                        <Label htmlFor="main-color">Main Brand Color</Label>
                         <Input 
                             id="main-color" 
                             type="color" 
-                            value={mainColor} 
-                            onChange={(e) => handleColorChange(e.target.value, 'main')}
+                            value={primaryColor} 
+                            onChange={(e) => handleColorChange(e.target.value)}
                             className="w-24 p-1"
                         />
                     </div>
-                    <div className="flex items-center justify-between">
-                        <Label htmlFor="mid-color">Mid Color (Accent)</Label>
-                        <Input 
-                            id="mid-color" 
-                            type="color" 
-                            value={midColor} 
-                            onChange={(e) => handleColorChange(e.target.value, 'mid')}
-                            className="w-24 p-1"
-                        />
-                    </div>
-                    <div className="flex items-center justify-between">
-                        <Label htmlFor="low-color">Low Color (Background)</Label>
-                        <Input 
-                            id="low-color" 
-                            type="color" 
-                            value={lowColor} 
-                            onChange={(e) => handleColorChange(e.target.value, 'low')}
-                            className="w-24 p-1"
-                        />
-                    </div>
-                    <Button variant="outline" onClick={resetColors}>Reset to Defaults</Button>
+                    <Button variant="outline" onClick={resetColors}>Reset to Default</Button>
                 </CardContent>
             </Card>
              <Card>
